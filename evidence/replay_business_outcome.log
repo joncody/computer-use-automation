@@ -1,0 +1,7 @@
+2026-08-13 18:03:01 [INFO] [ReplayEngine] Starting Deterministic Replay for capability 'lookup_member_balance'. Inputs: {'member_id': '99999'}
+2026-08-13 18:03:01 [INFO] [ReplayEngine] Executing Step 1: Navigate to Core Banking Portal
+2026-08-13 18:03:02 [INFO] [ReplayEngine] Executing Step 2: Input Member ID into search box
+2026-08-13 18:03:02 [INFO] [ReplayEngine] Resolved primary locator 'css:#cust_lookup_input'. Filled value '99999'.
+2026-08-13 18:03:02 [INFO] [ReplayEngine] Executing Step 3: Click Search Ledger button
+2026-08-13 18:03:03 [INFO] [ReplayEngine] Expected Business Outcome Detected: CORE_LEDGER_ALERT: Member ID '99999' was not found in core servicing accounts.
+2026-08-13 18:03:03 [INFO] [ReplayEngine] Replay returned BUSINESS_OUTCOME (Non-crash domain outcome). Execution time: 245.10ms.

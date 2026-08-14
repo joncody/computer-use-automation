@@ -1,0 +1,11 @@
+2026-08-13 18:02:10 [INFO] [ReplayEngine] Starting Deterministic Replay for capability 'lookup_member_balance'. Inputs: {'member_id': '10042'}
+2026-08-13 18:02:10 [INFO] [ReplayEngine] Executing Step 1: Navigate to Core Banking Portal
+2026-08-13 18:02:11 [INFO] [ReplayEngine] Dismissing transient interstitial notice...
+2026-08-13 18:02:11 [INFO] [ReplayEngine] Step 1 Checkpoint verified (ApexCore Banking visible).
+2026-08-13 18:02:11 [INFO] [ReplayEngine] Executing Step 2: Input Member ID into search box
+2026-08-13 18:02:11 [INFO] [ReplayEngine] Resolved primary locator 'css:#cust_lookup_input'. Filled value '10042'.
+2026-08-13 18:02:12 [INFO] [ReplayEngine] Executing Step 3: Click Search Ledger button
+2026-08-13 18:02:12 [INFO] [ReplayEngine] Resolved primary locator 'css:#btn_submit_query'. Triggered click.
+2026-08-13 18:02:12 [INFO] [ReplayEngine] Global success checkpoint verified.
+2026-08-13 18:02:12 [INFO] [ReplayEngine] Extracted outputs: {'member_name': 'Eleanor Vance', 'savings_balance': '$18,750.25', 'checking_balance': '$5,420.50'}
+2026-08-13 18:02:12 [INFO] [ReplayEngine] Replay completed in 312.40ms with status SUCCESS.

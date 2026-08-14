@@ -1,0 +1,10 @@
+{
+  "session_id": "session_hitl_03",
+  "capability_id": "lookup_member_balance",
+  "failed_step_id": 2,
+  "reason": "Action is flagged as RISKY/IRREVERSIBLE: Freeze member account balance",
+  "live_url": "http://127.0.0.1:41843/index.html",
+  "evidence_screenshot": "evidence/failure_session_hitl_03_step_2.png",
+  "control_owner": "AUTOMATION",
+  "operator_notes": "Operator verified KYC and approved."
+}

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ApexCore Banking Servicing Console v7.2</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    .header-bar {
+      background-color: #0b2545;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .header-badge {
+      background-color: #134074;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .main-container {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid #dcdfe6;
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0b2545;
+      border-bottom: 2px solid #eef1f6;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    /* Intentionally hostile legacy table layout */
+    table.legacy-form-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.legacy-form-table td {
+      padding: 8px 6px;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+    .form-label {
+      font-weight: 600;
+      color: #4a5568;
+      width: 180px;
+    }
+    .input-field-legacy {
+      width: 260px;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e0;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .btn-action-primary {
+      background-color: #134074;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-action-primary:hover {
+      background-color: #0b2545;
+    }
+    .btn-action-danger {
+      background-color: #c53030;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-action-danger:hover {
+      background-color: #9b2c2c;
+    }
+    /* Interstitial Dialog */
+    #interstitial-notice {
+      display: none;
+      background-color: #fffaf0;
+      border: 1px solid #feebc8;
+      color: #7b341e;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    /* Results presentation */
+    #member-details-container {
+      display: none;
+      border: 1px solid #c6f6d5;
+      background-color: #f0fff4;
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      row-gap: 12px;
+      column-gap: 24px;
+      font-size: 13px;
+    }
+    .data-item {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #cbd5e0;
+      padding-bottom: 4px;
+    }
+    .data-item-label {
+      font-weight: 600;
+      color: #2d3748;
+    }
+    .data-item-value {
+      color: #1a202c;
+      font-weight: 500;
+    }
+    .balance-highlight {
+      font-weight: 700;
+      color: #22543d;
+      font-size: 14px;
+    }
+    /* Business alert outcome */
+    #business-error-container {
+      display: none;
+      border: 1px solid #fed7d7;
+      background-color: #fff5f5;
+      color: #9b2c2c;
+      border-radius: 6px;
+      padding: 16px;
+      font-size: 13px;
+    }
+    /* Confirmation Modal for Risky Action */
+    #confirmation-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-box {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 8px;
+      max-width: 420px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar">
+    <div class="header-title">ApexCore Banking Platform :: Back-Office Servicing</div>
+    <div class="header-badge">Terminal ID: SVR-WEST-0842 | Branch: 104</div>
+  </div>
+
+  <div class="main-container">
+
+    <!-- Recoverable Interstitial Notice -->
+    <div id="interstitial-notice">
+      <strong>Notice:</strong> System routine maintenance scheduled at 23:00 EST. 
+      <button onclick="dismissNotice()" style="margin-left: 12px; font-size: 11px; padding: 2px 8px; cursor: pointer;">Dismiss</button>
+    </div>
+
+    <!-- Search Inquiry Console (Legacy Form) -->
+    <div class="panel-card">
+      <div class="panel-title">Member Account Servicing & Balance Inquiry</div>
+      <table class="legacy-form-table">
+        <tr>
+          <td class="form-label">Search Criteria:</td>
+          <td>
+            <select id="sel_lookup_mode" class="input-field-legacy" style="width: 200px;">
+              <option value="MEMBER_ID" selected>Member ID Number</option>
+              <option value="TAX_ID">SSN / Tax Identification</option>
+              <option value="ACCT_NO">Direct Account Number</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td class="form-label">Identifier Value:</td>
+          <td>
+            <!-- Obscure attribute names replicating enterprise legacy HTML -->
+            <input type="text" name="txt_cust_ident_val" id="cust_lookup_input" class="input-field-legacy" placeholder="e.g. 10042" />
+          </td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>
+            <button id="btn_submit_query" class="btn-action-primary" onclick="performLookup()">Search Ledger</button>
+            <button id="btn_reset_query" style="margin-left: 8px; padding: 8px 14px; font-size: 13px;" onclick="resetForm()">Reset</button>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Dynamic Output: Member Profile & Balances -->
+    <div id="member-details-container" class="panel-card">
+      <div class="panel-title" style="color: #22543d;">Member Ledger Record - Active</div>
+      <div class="data-grid">
+        <div class="data-item">
+          <span class="data-item-label">Member ID:</span>
+          <span class="data-item-value" id="val_member_id">--</span>
+        </div>
+        <div class="data-item">
+          <span class="data-item-label">Primary Holder:</span>
+          <span class="data-item-value" id="val_member_name">--</span>
+        </div>
+        <div class="data-item">
+          <span class="data-item-label">Tax ID / SSN:</span>
+          <span class="data-item-value" id="val_tax_id">***-**-6789</span>
+        </div>
+        <div class="data-item">
+          <span class="data-item-label">Member Since:</span>
+          <span class="data-item-value" id="val_member_since">2017-04-12</span>
+        </div>
+        <div class="data-item">
+          <span class="data-item-label">Checking Balance:</span>
+          <span class="data-item-value" id="val_checking_bal">$5,420.50</span>
+        </div>
+        <div class="data-item">
+          <span class="data-item-label">Savings Balance:</span>
+          <span class="data-item-value balance-highlight" id="val_savings_bal">$18,750.25</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; border-top: 1px solid #c6f6d5; padding-top: 12px; display: flex; justify-content: flex-end;">
+        <button id="btn_freeze_acct" class="btn-action-danger" onclick="triggerFreezeModal()">Freeze Member Account [RISKY]</button>
+      </div>
+    </div>
+
+    <!-- Business Outcome: Not Found / Exception Banner -->
+    <div id="business-error-container" class="panel-card">
+      <strong>CORE_LEDGER_ALERT:</strong> <span id="lbl_error_reason">Record does not exist in master tenant ledger.</span>
+    </div>
+
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmation-modal">
+    <div class="modal-box">
+      <h3 style="color: #c53030; margin-top: 0;">Confirm Account Restriction</h3>
+      <p style="font-size: 13px;">This will place an immediate debit/credit freeze across all sub-accounts. This action is irreversible without managerial override.</p>
+      <div style="text-align: right; margin-top: 16px;">
+        <button onclick="closeModal()" style="padding: 6px 12px; margin-right: 8px;">Cancel</button>
+        <button id="btn_confirm_freeze" class="btn-action-danger" onclick="executeFreeze()">Confirm Freeze</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simulate persistent data records
+    const DB = {
+      "10042": {
+        name: "Eleanor Vance",
+        taxId: "987-65-4321",
+        since: "2018-09-14",
+        checking: "$4,210.00",
+        savings: "$18,750.25"
+      },
+      "20088": {
+        name: "Marcus Holloway",
+        taxId: "456-78-1234",
+        since: "2021-01-20",
+        checking: "$12,890.15",
+        savings: "$45,120.00"
+      }
+    };
+
+    function performLookup() {
+      const rawInput = document.getElementById('cust_lookup_input').value.trim();
+      const memberDetails = document.getElementById('member-details-container');
+      const errorDetails = document.getElementById('business-error-container');
+
+      if (!rawInput) {
+        alert("Please enter a valid search value.");
+        return;
+      }
+
+      if (DB[rawInput]) {
+        const rec = DB[rawInput];
+        document.getElementById('val_member_id').innerText = rawInput;
+        document.getElementById('val_member_name').innerText = rec.name;
+        document.getElementById('val_checking_bal').innerText = rec.checking;
+        document.getElementById('val_savings_bal').innerText = rec.savings;
+        
+        memberDetails.style.display = 'block';
+        errorDetails.style.display = 'none';
+      } else {
+        memberDetails.style.display = 'none';
+        document.getElementById('lbl_error_reason').innerText = 
+          "CORE_LEDGER_ALERT: Member ID '" + rawInput + "' was not found in core servicing accounts.";
+        errorDetails.style.display = 'block';
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('cust_lookup_input').value = '';
+      document.getElementById('member-details-container').style.display = 'none';
+      document.getElementById('business-error-container').style.display = 'none';
+    }
+
+    function dismissNotice() {
+      document.getElementById('interstitial-notice').style.display = 'none';
+    }
+
+    function triggerFreezeModal() {
+      document.getElementById('confirmation-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('confirmation-modal').style.display = 'none';
+    }
+
+    function executeFreeze() {
+      alert("Account restriction applied.");
+      closeModal();
+    }
+  </script>
+</body>
+</html>

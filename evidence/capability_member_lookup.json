@@ -1,0 +1,249 @@
+{
+  "version": "1.0.0",
+  "capability_id": "lookup_member_balance",
+  "name": "Lookup Member Balance Capability",
+  "description": "Queries the legacy back-office core ledger and extracts verified checking/savings balances.",
+  "target_app_id": "apex_core_v7",
+  "allowed_domains": [
+    "localhost",
+    "127.0.0.1",
+    "file://",
+    "bank-internal.local"
+  ],
+  "inputs": {
+    "target_url": {
+      "name": "target_url",
+      "type": "string",
+      "description": "Target entrypoint URL for the application",
+      "required": false,
+      "default": "http://127.0.0.1:41843/index.html"
+    },
+    "member_id": {
+      "name": "member_id",
+      "type": "string",
+      "description": "5-digit internal member identifier",
+      "required": true,
+      "default": null
+    }
+  },
+  "outputs": {
+    "member_name": {
+      "field_name": "member_name",
+      "type": "string",
+      "description": "Full legal name of the member",
+      "locators": [
+        {
+          "strategy": "css",
+          "value": "#val_member_name",
+          "priority": 1,
+          "reasoning": "Direct element selector with high specificity"
+        },
+        {
+          "strategy": "text",
+          "value": "Primary Holder:",
+          "priority": 2,
+          "reasoning": "Text anchor resilient against DOM restructuring"
+        },
+        {
+          "strategy": "xpath",
+          "value": "//*[contains(text(), 'Primary Holder:') or @id='val_member_name']",
+          "priority": 3,
+          "reasoning": "Generic fallback XPath matching visual content or identifier"
+        }
+      ],
+      "extraction_method": "innerText",
+      "attribute_name": null
+    },
+    "savings_balance": {
+      "field_name": "savings_balance",
+      "type": "string",
+      "description": "Current ledger balance in primary savings sub-account",
+      "locators": [
+        {
+          "strategy": "css",
+          "value": "#val_savings_bal",
+          "priority": 1,
+          "reasoning": "Direct element selector with high specificity"
+        },
+        {
+          "strategy": "text",
+          "value": "Savings Balance:",
+          "priority": 2,
+          "reasoning": "Text anchor resilient against DOM restructuring"
+        },
+        {
+          "strategy": "xpath",
+          "value": "//*[contains(text(), 'Savings Balance:') or @id='val_savings_bal']",
+          "priority": 3,
+          "reasoning": "Generic fallback XPath matching visual content or identifier"
+        }
+      ],
+      "extraction_method": "innerText",
+      "attribute_name": null
+    },
+    "checking_balance": {
+      "field_name": "checking_balance",
+      "type": "string",
+      "description": "Current ledger balance in primary checking sub-account",
+      "locators": [
+        {
+          "strategy": "css",
+          "value": "#val_checking_bal",
+          "priority": 1,
+          "reasoning": "Direct element selector with high specificity"
+        },
+        {
+          "strategy": "text",
+          "value": "Checking Balance:",
+          "priority": 2,
+          "reasoning": "Text anchor resilient against DOM restructuring"
+        },
+        {
+          "strategy": "xpath",
+          "value": "//*[contains(text(), 'Checking Balance:') or @id='val_checking_bal']",
+          "priority": 3,
+          "reasoning": "Generic fallback XPath matching visual content or identifier"
+        }
+      ],
+      "extraction_method": "innerText",
+      "attribute_name": null
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "description": "Navigate to Core Banking Portal",
+      "action_type": "navigate",
+      "locators": [
+        {
+          "strategy": "css",
+          "value": "url",
+          "priority": 1,
+          "reasoning": null
+        }
+      ],
+      "value_template": "{{ target_url }}",
+      "is_risky": false,
+      "checkpoint": {
+        "locators": [
+          {
+            "strategy": "css",
+            "value": ".header-title",
+            "priority": 1,
+            "reasoning": null
+          }
+        ],
+        "condition": "visible",
+        "expected_value": "ApexCore Banking",
+        "timeout_ms": 5000
+      },
+      "timeout_ms": 8000
+    },
+    {
+      "step_id": 2,
+      "description": "Input Member ID into search box",
+      "action_type": "type",
+      "locators": [
+        {
+          "strategy": "css",
+          "value": "#cust_lookup_input",
+          "priority": 1,
+          "reasoning": "Direct element selector with high specificity"
+        },
+        {
+          "strategy": "text",
+          "value": "Identifier Value:",
+          "priority": 2,
+          "reasoning": "Text anchor resilient against DOM restructuring"
+        },
+        {
+          "strategy": "xpath",
+          "value": "//*[contains(text(), 'Identifier Value:') or @id='cust_lookup_input']",
+          "priority": 3,
+          "reasoning": "Generic fallback XPath matching visual content or identifier"
+        }
+      ],
+      "value_template": "{{ member_id }}",
+      "is_risky": false,
+      "checkpoint": {
+        "locators": [
+          {
+            "strategy": "css",
+            "value": "#cust_lookup_input",
+            "priority": 1,
+            "reasoning": null
+          }
+        ],
+        "condition": "visible",
+        "expected_value": null,
+        "timeout_ms": 5000
+      },
+      "timeout_ms": 8000
+    },
+    {
+      "step_id": 3,
+      "description": "Click Search Ledger button",
+      "action_type": "click",
+      "locators": [
+        {
+          "strategy": "css",
+          "value": "#btn_submit_query",
+          "priority": 1,
+          "reasoning": "Direct element selector with high specificity"
+        },
+        {
+          "strategy": "text",
+          "value": "Search Ledger",
+          "priority": 2,
+          "reasoning": "Text anchor resilient against DOM restructuring"
+        },
+        {
+          "strategy": "xpath",
+          "value": "//*[contains(text(), 'Search Ledger') or @id='btn_submit_query']",
+          "priority": 3,
+          "reasoning": "Generic fallback XPath matching visual content or identifier"
+        }
+      ],
+      "value_template": null,
+      "is_risky": false,
+      "checkpoint": {
+        "locators": [
+          {
+            "strategy": "css",
+            "value": "#member-details-container",
+            "priority": 1,
+            "reasoning": null
+          },
+          {
+            "strategy": "css",
+            "value": "#business-error-container",
+            "priority": 2,
+            "reasoning": null
+          }
+        ],
+        "condition": "visible",
+        "expected_value": null,
+        "timeout_ms": 5000
+      },
+      "timeout_ms": 8000
+    }
+  ],
+  "success_checkpoint": {
+    "locators": [
+      {
+        "strategy": "css",
+        "value": "#member-details-container",
+        "priority": 1,
+        "reasoning": null
+      }
+    ],
+    "condition": "visible",
+    "expected_value": null,
+    "timeout_ms": 5000
+  },
+  "metadata": {
+    "discovered_by": "gemini-2.0-flash",
+    "tenant_agnostic": true,
+    "llm_summary": "Standard ledger query plan synthesized."
+  }
+}
